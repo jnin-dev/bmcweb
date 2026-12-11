@@ -12,6 +12,7 @@
 #include "http_connect_types.hpp"
 #include "http_request.hpp"
 #include "http_response.hpp"
+#include "ip_connection_limiter.hpp"
 #include "logging.hpp"
 
 // NOLINTNEXTLINE(misc-include-cleaner)
@@ -73,11 +74,12 @@ class HTTP2Connection :
         boost::asio::ssl::stream<Adaptor>&& adaptorIn, Handler* handlerIn,
         std::function<std::string()>& getCachedDateStrF, HttpType httpTypeIn,
         const std::shared_ptr<persistent_data::UserSession>& mtlsSessionIn,
-        boost::asio::ip::address ipIn) :
+        boost::asio::ip::address ipIn,
+        std::optional<IpConnectionSlot>&& ipSlotIn = std::nullopt) :
         httpType(httpTypeIn), adaptor(std::move(adaptorIn)),
         ngSession(initializeNghttp2Session()), handler(handlerIn),
         getCachedDateStr(getCachedDateStrF), mtlsSession(mtlsSessionIn),
-        ip(std::move(ipIn))
+        ip(std::move(ipIn)), ipSlot(std::move(ipSlotIn))
     {}
 
     void start()
@@ -752,6 +754,9 @@ class HTTP2Connection :
 
     std::shared_ptr<persistent_data::UserSession> mtlsSession;
     boost::asio::ip::address ip;
+
+    // Keeps the per IP connection limit slot alive for the connection lifetime
+    std::optional<IpConnectionSlot> ipSlot;
 
     using std::enable_shared_from_this<
         HTTP2Connection<Adaptor, Handler>>::shared_from_this;

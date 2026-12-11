@@ -14,6 +14,7 @@
 #include "http_request.hpp"
 #include "http_response.hpp"
 #include "http_utility.hpp"
+#include "ip_connection_limiter.hpp"
 #include "logging.hpp"
 #include "mutual_tls.hpp"
 #include "ossl_wrappers.hpp"
@@ -70,6 +71,9 @@ constexpr uint64_t httpReqBodyLimit = 1024UL * 1024UL * BMCWEB_HTTP_BODY_LIMIT;
 constexpr uint64_t loggedOutPostBodyLimit = 4096U;
 
 constexpr uint32_t httpHeaderLimit = 8192U;
+
+// Retry-After value sent with 429 responses for the per IP connection limit
+constexpr int retryAfterSeconds = BMCWEB_RETRY_AFTER_SECONDS;
 
 enum class DeadlineTimerType
 {
@@ -218,6 +222,8 @@ class Connection :
             return;
         }
 
+        acquireIpSlot();
+
         if constexpr (BMCWEB_MUTUAL_TLS_AUTH)
         {
             if (!prepareMutualTls())
@@ -261,9 +267,15 @@ class Connection :
                                  mtlsSession->uniqueId);
             }
         }
-        // If http2 is enabled, negotiate the protocol
+        // If http2 is enabled, negotiate the protocol.  Connections over the
+        // per IP limit are never upgraded so they can be sent a 429.
         if constexpr (BMCWEB_HTTP2)
         {
+            if (ipLimitExceeded)
+            {
+                doReadHeaders();
+                return;
+            }
             const unsigned char* alpn = nullptr;
             unsigned int alpnlen = 0;
             SSL_get0_alpn_selected(adaptor.native_handle(), &alpn, &alpnlen);
@@ -301,7 +313,7 @@ class Connection :
     {
         auto http2 = std::make_shared<HTTP2Connection<Adaptor, Handler>>(
             std::move(adaptor), handler, getCachedDateStr, httpType,
-            mtlsSession, ip);
+            mtlsSession, ip, std::move(ipSlot));
         if (http2settings.empty())
         {
             http2->start();
@@ -568,6 +580,33 @@ class Connection :
     }
 
   private:
+    void acquireIpSlot()
+    {
+        // Without a known client address there is nothing to limit on
+        if (ip.is_unspecified())
+        {
+            return;
+        }
+        ipSlot = getIpConnectionLimiter().tryAcquire(ip);
+        if (!ipSlot)
+        {
+            BMCWEB_LOG_WARNING(
+                "{} Max connections per IP ({}) exceeded for {}", logPtr(this),
+                maxConnectionsPerIp, ip.to_string());
+            ipLimitExceeded = true;
+        }
+    }
+
+    void handleTooManyConnections()
+    {
+        res.result(boost::beast::http::status::too_many_requests);
+        res.addHeader(boost::beast::http::field::retry_after,
+                      std::to_string(retryAfterSeconds));
+        res.keepAlive(false);
+        keepAlive = false;
+        doWrite();
+    }
+
     uint64_t getContentLengthLimit()
     {
         if constexpr (!BMCWEB_INSECURE_DISABLE_AUTH)
@@ -664,6 +703,11 @@ class Connection :
         if (!parser)
         {
             BMCWEB_LOG_ERROR("Parser was unexpectedly null");
+            return;
+        }
+        if (ipLimitExceeded)
+        {
+            handleTooManyConnections();
             return;
         }
         auto& parse = *parser;
@@ -983,6 +1027,11 @@ class Connection :
     Handler* handler;
 
     boost::asio::ip::address ip;
+
+    // Holds this connection's share of the per IP connection limit. Moved
+    // into the HTTP2Connection if the connection is upgraded.
+    std::optional<IpConnectionSlot> ipSlot;
+    bool ipLimitExceeded = false;
 
     // Making this a std::optional allows it to be efficiently destroyed and
     // re-created on Connection reset

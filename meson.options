@@ -691,3 +691,23 @@ option(
     description: '''Enable hypervisor serial console WebSocket. Path is
                       \'/console1\'.''',
 )
+
+# BMCWEB_MAX_CONCURRENT_CONNECTIONS
+option(
+    'max-concurrent-connections',
+    type: 'integer',
+    min: 1,
+    max: 200,
+    value: 20,
+    description: '''Max concurrent connections per IP''',
+)
+
+# BMCWEB_RETRY_SECONDS
+option(
+    'retry-after-seconds',
+    type: 'integer',
+    min: 1,
+    max: 3600,
+    value: 10,
+    description: '''Retry after seconds''',
+  )
