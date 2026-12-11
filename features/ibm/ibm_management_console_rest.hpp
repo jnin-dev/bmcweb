@@ -84,7 +84,7 @@ constexpr size_t maxBroadcastMsgSize =
 
 // NOLINTBEGIN(cppcoreguidelines-avoid-non-const-global-variables)
 static boost::container::flat_map<std::string,
-                                  std::unique_ptr<sdbusplus::bus::match::match>>
+                                  std::unique_ptr<sdbusplus::match>>
     ackMatches;
 // NOLINTEND(cppcoreguidelines-avoid-non-const-global-variables)
 
@@ -1020,7 +1020,7 @@ static void handleCsrRequest(
         // ast-grep-ignore: long-lambda
         [asyncResp, timeout](const boost::system::error_code ec,
                              sdbusplus::message::message& m) {
-            sdbusplus::message::object_path objPath;
+            sdbusplus::object_path objPath;
             m.read(objPath);
             if (ec)
             {
@@ -1094,7 +1094,7 @@ static void handleCsrRequest(
 
             ackMatches.emplace(
                 entryId,
-                std::make_unique<sdbusplus::bus::match::match>(
+                std::make_unique<sdbusplus::match>(
                     *crow::connections::systemBus, matchStr, callback));
         },
         "xyz.openbmc_project.Certs.ca.authority.Manager",

@@ -94,7 +94,7 @@ inline void afterDoCheckFabricAdapterChassis(
         return;
     }
 
-    sdbusplus::message::object_path path(chassisPaths[0]);
+    sdbusplus::object_path path(chassisPaths[0]);
     std::string chassisName = path.filename();
 
     callback(chassisName, pcieSlotPaths);
@@ -112,7 +112,7 @@ inline void doCheckFabricAdapterChassis(
         "xyz.openbmc_project.Inventory.Item.Chassis"};
     dbus::utility::getAssociatedSubTreePaths(
         fabricAdapterPath + "/chassis",
-        sdbusplus::message::object_path("/xyz/openbmc_project/inventory"), 0,
+        sdbusplus::object_path("/xyz/openbmc_project/inventory"), 0,
         chassisInterface,
         std::bind_front(afterDoCheckFabricAdapterChassis, asyncResp,
                         pcieSlotPaths, std::move(callback)));
@@ -160,7 +160,7 @@ inline void getFabricAdapterPCIeSlots(
         "xyz.openbmc_project.Inventory.Item.PCIeSlot"};
     dbus::utility::getAssociatedSubTreePaths(
         fabricAdapterPath + "/containing",
-        sdbusplus::message::object_path("/xyz/openbmc_project/inventory"), 0,
+        sdbusplus::object_path("/xyz/openbmc_project/inventory"), 0,
         pcieSlotInterface,
         std::bind_front(afterGetFabricAdapterPCIeSlots, asyncResp,
                         fabricAdapterPath, std::move(callback)));

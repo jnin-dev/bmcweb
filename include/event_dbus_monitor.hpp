@@ -31,21 +31,21 @@ namespace dbus_monitor
 {
 
 // NOLINTBEGIN(cppcoreguidelines-avoid-non-const-global-variables)
-static std::shared_ptr<sdbusplus::bus::match::match> matchHostStateChange;
-static std::shared_ptr<sdbusplus::bus::match::match> matchBMCStateChange;
-static std::shared_ptr<sdbusplus::bus::match::match>
+static std::shared_ptr<sdbusplus::match> matchHostStateChange;
+static std::shared_ptr<sdbusplus::match> matchBMCStateChange;
+static std::shared_ptr<sdbusplus::match>
     matchVMIIPEnabledPropChange;
-static std::shared_ptr<sdbusplus::bus::match::match> matchVMIIPChange;
-static std::shared_ptr<sdbusplus::bus::match::match> matchVMIEthIntfPropChange;
-static std::shared_ptr<sdbusplus::bus::match::match> matchDumpCreatedSignal;
-static std::shared_ptr<sdbusplus::bus::match::match> matchDumpDeletedSignal;
-static std::shared_ptr<sdbusplus::bus::match::match> matchBIOSAttrUpdate;
-static std::shared_ptr<sdbusplus::bus::match::match> matchBootProgressChange;
-static std::shared_ptr<sdbusplus::bus::match::match> matchEventLogCreated;
-static std::shared_ptr<sdbusplus::bus::match::match> matchPostCodeChange;
-static std::shared_ptr<sdbusplus::bus::match::match> matchPlatformSAIChange;
-static std::shared_ptr<sdbusplus::bus::match::match> matchPartitionSAIChange;
-static std::shared_ptr<sdbusplus::bus::match::match> matchBMCRedundancyChange;
+static std::shared_ptr<sdbusplus::match> matchVMIIPChange;
+static std::shared_ptr<sdbusplus::match> matchVMIEthIntfPropChange;
+static std::shared_ptr<sdbusplus::match> matchDumpCreatedSignal;
+static std::shared_ptr<sdbusplus::match> matchDumpDeletedSignal;
+static std::shared_ptr<sdbusplus::match> matchBIOSAttrUpdate;
+static std::shared_ptr<sdbusplus::match> matchBootProgressChange;
+static std::shared_ptr<sdbusplus::match> matchEventLogCreated;
+static std::shared_ptr<sdbusplus::match> matchPostCodeChange;
+static std::shared_ptr<sdbusplus::match> matchPlatformSAIChange;
+static std::shared_ptr<sdbusplus::match> matchPartitionSAIChange;
+static std::shared_ptr<sdbusplus::match> matchBMCRedundancyChange;
 
 static uint64_t postCodeCounter = 0;
 // NOLINTEND(cppcoreguidelines-avoid-non-const-global-variables)
@@ -266,7 +266,7 @@ inline void registerHostStateChangeSignal()
 {
     BMCWEB_LOG_DEBUG("Host state change signal - Register");
 
-    matchHostStateChange = std::make_unique<sdbusplus::bus::match::match>(
+    matchHostStateChange = std::make_unique<sdbusplus::match>(
         *crow::connections::systemBus,
         "type='signal',member='PropertiesChanged',interface='org.freedesktop."
         "DBus.Properties',path='/xyz/openbmc_project/state/host0',"
@@ -278,7 +278,7 @@ inline void registerBMCStateChangeSignal()
 {
     BMCWEB_LOG_DEBUG("BMC state change signal - Register");
 
-    matchBMCStateChange = std::make_unique<sdbusplus::bus::match::match>(
+    matchBMCStateChange = std::make_unique<sdbusplus::match>(
         *crow::connections::systemBus,
         "type='signal',member='PropertiesChanged',interface='org.freedesktop."
         "DBus.Properties',path='/xyz/openbmc_project/state/bmc0',"
@@ -291,7 +291,7 @@ inline void registerVMIIPEnabledPropChangeSignal()
     BMCWEB_LOG_DEBUG("VMI IP change signal match - Registered");
 
     matchVMIIPEnabledPropChange = std::make_unique<
-        sdbusplus::bus::match::match>(
+        sdbusplus::match>(
         *crow::connections::systemBus,
         "type='signal',member='PropertiesChanged',interface='org.freedesktop."
         "DBus.Properties',arg0namespace='xyz.openbmc_project.Object.Enable'",
@@ -300,7 +300,7 @@ inline void registerVMIIPEnabledPropChangeSignal()
 
 inline void registerVMIIPChangeSignal()
 {
-    matchVMIIPChange = std::make_unique<sdbusplus::bus::match::match>(
+    matchVMIIPChange = std::make_unique<sdbusplus::match>(
         *crow::connections::systemBus,
         "type='signal',member='PropertiesChanged',interface='org.freedesktop."
         "DBus.Properties',arg0namespace='xyz.openbmc_project.Network.IP'",
@@ -309,7 +309,7 @@ inline void registerVMIIPChangeSignal()
 
 inline void registerVMIEthIntfPropChangeSignal()
 {
-    matchVMIEthIntfPropChange = std::make_unique<sdbusplus::bus::match::match>(
+    matchVMIEthIntfPropChange = std::make_unique<sdbusplus::match>(
         *crow::connections::systemBus,
         "type='signal',member='PropertiesChanged',interface='org.freedesktop."
         "DBus.Properties',arg0namespace='xyz.openbmc_project.Network."
@@ -321,7 +321,7 @@ inline void registerBootProgressChangeSignal()
 {
     BMCWEB_LOG_DEBUG("BootProgress change signal - Register");
 
-    matchBootProgressChange = std::make_unique<sdbusplus::bus::match::match>(
+    matchBootProgressChange = std::make_unique<sdbusplus::match>(
         *crow::connections::systemBus,
         "type='signal',member='PropertiesChanged',interface='org.freedesktop."
         "DBus.Properties',path='/xyz/openbmc_project/state/host0',"
@@ -341,7 +341,7 @@ static void eventLogCreatedSignal(sdbusplus::message::message& msg)
         return;
     }
 
-    sdbusplus::message::object_path objPath;
+    sdbusplus::object_path objPath;
     std::map<std::string,
              std::map<std::string, std::variant<std::string, bool>>>
         interfaces;
@@ -397,7 +397,7 @@ static void eventLogCreatedSignal(sdbusplus::message::message& msg)
 inline void registerEventLogCreatedSignal()
 {
     BMCWEB_LOG_DEBUG("Register EventLog Created Signal");
-    matchEventLogCreated = std::make_unique<sdbusplus::bus::match::match>(
+    matchEventLogCreated = std::make_unique<sdbusplus::match>(
         *crow::connections::systemBus,
         "type='signal',member='InterfacesAdded',interface='org.freedesktop."
         "DBus.ObjectManager',path='/xyz/openbmc_project/logging',",
@@ -477,7 +477,7 @@ inline void registerBMCRedundancyChangeSignal()
 
     BMCWEB_LOG_DEBUG("BMC redundancy state change signal - Register");
 
-    matchBMCRedundancyChange = std::make_unique<sdbusplus::bus::match::match>(
+    matchBMCRedundancyChange = std::make_unique<sdbusplus::match>(
         *crow::connections::systemBus,
         "type='signal',member='PropertiesChanged',"
         "interface='org.freedesktop.DBus.Properties',"
@@ -505,7 +505,7 @@ inline void registerPostCodeChangeSignal()
 {
     BMCWEB_LOG_DEBUG("PostCode change signal - Register");
 
-    matchPostCodeChange = std::make_unique<sdbusplus::bus::match::match>(
+    matchPostCodeChange = std::make_unique<sdbusplus::match>(
         *crow::connections::systemBus,
         "type='signal',member='PropertiesChanged',interface='org.freedesktop."
         "DBus.Properties',path='/xyz/openbmc_project/state/boot/raw0',"
@@ -593,7 +593,7 @@ inline void dumpDeletedSignal(sdbusplus::message::message& msg)
     }
 
     std::vector<std::string> interfacesList;
-    sdbusplus::message::object_path objPath;
+    sdbusplus::object_path objPath;
 
     msg.read(objPath, interfacesList);
 
@@ -643,7 +643,7 @@ inline void registerDumpCreatedSignal()
 {
     BMCWEB_LOG_DEBUG("Dump Created signal - Register");
 
-    matchDumpCreatedSignal = std::make_unique<sdbusplus::bus::match::match>(
+    matchDumpCreatedSignal = std::make_unique<sdbusplus::match>(
         *crow::connections::systemBus,
         "type='signal',member='PropertiesChanged',interface='org.freedesktop."
         "DBus.Properties',arg0namespace='xyz.openbmc_project.Common.Progress',",
@@ -654,7 +654,7 @@ inline void registerDumpDeletedSignal()
 {
     BMCWEB_LOG_DEBUG("Dump Deleted signal - Register");
 
-    matchDumpDeletedSignal = std::make_unique<sdbusplus::bus::match::match>(
+    matchDumpDeletedSignal = std::make_unique<sdbusplus::match>(
         *crow::connections::systemBus,
         "type='signal',member='InterfacesRemoved',interface='org.freedesktop."
         "DBus.ObjectManager',path='/xyz/openbmc_project/dump',",
@@ -706,7 +706,7 @@ inline void registerBIOSAttrUpdateSignal()
 {
     BMCWEB_LOG_DEBUG("BIOS Attribute update signal match - Registered");
 
-    matchBIOSAttrUpdate = std::make_unique<sdbusplus::bus::match::match>(
+    matchBIOSAttrUpdate = std::make_unique<sdbusplus::match>(
         *crow::connections::systemBus,
         "type='signal',member='PropertiesChanged',interface='org.freedesktop."
         "DBus.Properties',arg0namespace='xyz.openbmc_project.BIOSConfig."
@@ -719,7 +719,7 @@ inline void registerSAIStateChangeSignal()
     BMCWEB_LOG_DEBUG(
         "Platform System attention Indicator state change signal - Register");
 
-    matchPlatformSAIChange = std::make_unique<sdbusplus::bus::match::match>(
+    matchPlatformSAIChange = std::make_unique<sdbusplus::match>(
         *crow::connections::systemBus,
         "type='signal',member='PropertiesChanged',interface='org.freedesktop."
         "DBus.Properties',path='/xyz/openbmc_project/led/groups/platform_system_attention_indicator',"
@@ -729,7 +729,7 @@ inline void registerSAIStateChangeSignal()
     BMCWEB_LOG_DEBUG(
         "Partition System attention Indicator state change signal - Register");
 
-    matchPartitionSAIChange = std::make_unique<sdbusplus::bus::match::match>(
+    matchPartitionSAIChange = std::make_unique<sdbusplus::match>(
         *crow::connections::systemBus,
         "type='signal',member='PropertiesChanged',interface='org.freedesktop."
         "DBus.Properties',path='/xyz/openbmc_project/led/groups/partition_system_attention_indicator',"

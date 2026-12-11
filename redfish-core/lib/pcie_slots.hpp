@@ -82,7 +82,7 @@ inline void afterAddLinkedFabricAdapter(
     for (const auto& fabricAdapterPath : fabricAdapterPaths)
     {
         std::string fabricAdapterName =
-            sdbusplus::message::object_path(fabricAdapterPath).filename();
+            sdbusplus::object_path(fabricAdapterPath).filename();
         nlohmann::json::object_t item;
         item["@odata.id"] = boost::urls::format(
             "/redfish/v1/Systems/system/FabricAdapters/{}", fabricAdapterName);
@@ -99,7 +99,7 @@ inline void addLinkedFabricAdapter(
         "xyz.openbmc_project.Inventory.Item.FabricAdapter"};
     dbus::utility::getAssociatedSubTreePaths(
         pcieSlotPath + "/contained_by",
-        sdbusplus::message::object_path("/xyz/openbmc_project/inventory"), 0,
+        sdbusplus::object_path("/xyz/openbmc_project/inventory"), 0,
         fabricAdapterInterfaces,
         std::bind_front(afterAddLinkedFabricAdapter, asyncResp, index));
 }
@@ -211,7 +211,7 @@ inline void afterAddLinkedPcieDevices(
     }
 
     // Assuming only one device path per slot.
-    sdbusplus::message::object_path pcieDevicePath(pcieDevicePaths.front());
+    sdbusplus::object_path pcieDevicePath(pcieDevicePaths.front());
     std::string devName = pcieDevicePath.filename();
 
     if (devName.empty())
@@ -239,7 +239,7 @@ inline void addLinkedPcieDevices(
 
     dbus::utility::getAssociatedSubTreePaths(
         pcieSlotPath + "/containing",
-        sdbusplus::message::object_path("/xyz/openbmc_project/inventory"), 0,
+        sdbusplus::object_path("/xyz/openbmc_project/inventory"), 0,
         pcieDeviceInterfaces,
         std::bind_front(afterAddLinkedPcieDevices, asyncResp, index));
 }
@@ -418,7 +418,7 @@ inline void getValidPCIeSlotList(
 
     dbus::utility::getAssociatedSubTree(
         chassisPath + "/containing",
-        sdbusplus::message::object_path("/xyz/openbmc_project/inventory"), 0,
+        sdbusplus::object_path("/xyz/openbmc_project/inventory"), 0,
         pcieSlotIntf,
         std::bind_front(afterGetValidPCIeSlotList, asyncResp, callback));
 }

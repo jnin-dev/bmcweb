@@ -106,8 +106,8 @@ using AssociationList =
 inline void afterGetSubTreeFillAssemblyId(
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
     const nlohmann::json::json_pointer& assemblyUriPropPath,
-    const sdbusplus::message::object_path& assemblyParentObjPath,
-    const sdbusplus::message::object_path& assembledObjPath,
+    const sdbusplus::object_path& assemblyParentObjPath,
+    const sdbusplus::object_path& assembledObjPath,
     const std::vector<std::string>& assemblyAssoc,
     const std::string& assembledUriVal, const boost::system::error_code& ec,
     const dbus::utility::MapperGetSubTreeResponse& objects)
@@ -191,8 +191,8 @@ inline void afterGetSubTreeFillAssemblyId(
 inline void afterGetAssociationsFillAssemblyId(
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
     const nlohmann::json::json_pointer& assemblyUriPropPath,
-    const sdbusplus::message::object_path& assemblyParentObjPath,
-    const sdbusplus::message::object_path& assembledObjPath,
+    const sdbusplus::object_path& assemblyParentObjPath,
+    const sdbusplus::object_path& assembledObjPath,
     const std::string& assembledUriVal, const boost::system::error_code& ec,
     const AssociationList& associations)
 {
@@ -261,10 +261,10 @@ inline void afterGetAssociationsFillAssemblyId(
 inline void fillWithAssemblyId(
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
     const std::string& assemblyParentServ,
-    const sdbusplus::message::object_path& assemblyParentObjPath,
+    const sdbusplus::object_path& assemblyParentObjPath,
     const std::string& assemblyParentIface,
     const nlohmann::json::json_pointer& assemblyUriPropPath,
-    const sdbusplus::message::object_path& assembledObjPath,
+    const sdbusplus::object_path& assembledObjPath,
     const std::string& assembledUriVal)
 {
     if (assemblyParentIface != "xyz.openbmc_project.Inventory.Item.Chassis")

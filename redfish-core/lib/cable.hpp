@@ -156,7 +156,7 @@ inline void afterGetCableUpstreamResources(
     nlohmann::json::array_t linkArray;
     for (const auto& fullPath : endpoints)
     {
-        sdbusplus::message::object_path path(fullPath);
+        sdbusplus::object_path path(fullPath);
         std::string devName = path.filename();
         if (devName.empty())
         {
@@ -179,7 +179,7 @@ inline void getCableUpstreamResources(
     const std::string& cableObjectPath)
 {
     // retrieve Upstream Resources
-    sdbusplus::message::object_path endpointPath{cableObjectPath};
+    sdbusplus::object_path endpointPath{cableObjectPath};
     endpointPath /= "upstream_resource";
 
     constexpr std::array<std::string_view, 1> pcieDeviceInterface = {
@@ -187,7 +187,7 @@ inline void getCableUpstreamResources(
 
     dbus::utility::getAssociatedSubTreePaths(
         endpointPath,
-        sdbusplus::message::object_path("/xyz/openbmc_project/inventory"), 0,
+        sdbusplus::object_path("/xyz/openbmc_project/inventory"), 0,
         pcieDeviceInterface,
         std::bind_front(afterGetCableUpstreamResources, asyncResp));
 }
@@ -242,7 +242,7 @@ inline void doGetCableDownstreamResources(
     const std::string& cableObjectPath,
     const std::vector<std::string>& updatedAssemblyList)
 {
-    sdbusplus::message::object_path endpointPath{cableObjectPath};
+    sdbusplus::object_path endpointPath{cableObjectPath};
     endpointPath /= "downstream_resource";
     dbus::utility::getAssociationEndPoints(
         endpointPath, std::bind_front(afterGetCableDownstreamEndpoints,
@@ -301,7 +301,7 @@ inline void afterGetCableAssociatedPorts(
     nlohmann::json::array_t linkArray;
     for (const auto& fullPath : endpoints)
     {
-        sdbusplus::message::object_path path(fullPath);
+        sdbusplus::object_path path(fullPath);
         std::string portName = path.filename();
         if (portName.empty())
         {
@@ -309,7 +309,7 @@ inline void afterGetCableAssociatedPorts(
         }
 
         // NOTE: adapterId is currently assumed as the parent of port
-        sdbusplus::message::object_path parentPath{path.parent_path()};
+        sdbusplus::object_path parentPath{path.parent_path()};
         std::string adapterName = parentPath.filename();
         if (adapterName.empty())
         {
@@ -330,7 +330,7 @@ inline void getCableAssociatedPorts(
     const nlohmann::json::json_pointer& jsonKeyName,
     const std::string& cableObjectPath, const std::string& associationName)
 {
-    sdbusplus::message::object_path endpointPath{cableObjectPath};
+    sdbusplus::object_path endpointPath{cableObjectPath};
     endpointPath /= associationName;
 
     constexpr std::array<std::string_view, 1> portInterfaces = {
@@ -338,7 +338,7 @@ inline void getCableAssociatedPorts(
 
     dbus::utility::getAssociatedSubTreePaths(
         endpointPath,
-        sdbusplus::message::object_path("/xyz/openbmc_project/inventory"), 0,
+        sdbusplus::object_path("/xyz/openbmc_project/inventory"), 0,
         portInterfaces,
         std::bind_front(afterGetCableAssociatedPorts, asyncResp, jsonKeyName));
 }
@@ -368,7 +368,7 @@ inline void afterGetCableAssociatedChassis(
     nlohmann::json::array_t linkArray;
     for (const auto& fullPath : endpoints)
     {
-        sdbusplus::message::object_path path(fullPath);
+        sdbusplus::object_path path(fullPath);
         std::string leaf = path.filename();
         if (leaf.empty())
         {
@@ -387,12 +387,12 @@ inline void getCableAssociatedChassis(
     const nlohmann::json::json_pointer& jsonKeyName,
     const std::string& cableObjectPath, const std::string& associationName)
 {
-    sdbusplus::message::object_path endpointPath{cableObjectPath};
+    sdbusplus::object_path endpointPath{cableObjectPath};
     endpointPath /= associationName;
 
     dbus::utility::getAssociatedSubTreePaths(
         endpointPath,
-        sdbusplus::message::object_path("/xyz/openbmc_project/inventory"), 0,
+        sdbusplus::object_path("/xyz/openbmc_project/inventory"), 0,
         chassisInterfaces,
         std::bind_front(afterGetCableAssociatedChassis, asyncResp,
                         jsonKeyName));

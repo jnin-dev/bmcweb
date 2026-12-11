@@ -166,7 +166,7 @@ inline void getAssemblyProperties(
         // property NOTE: The following method for the special case of the
         // tod_battery ReadyToRemove property only works when there is only ONE
         // adcsensor handled by the adcsensor application.
-        if (sdbusplus::message::object_path(assembly).filename() ==
+        if (sdbusplus::object_path(assembly).filename() ==
             "tod_battery")
         {
             getReadyToRemoveOfTodBattery(asyncResp, assemblyIndex);
@@ -332,7 +332,7 @@ inline void afterHandleChassisAssemblyPatch(
                 // special case of the tod_battery ReadyToRemove property only
                 // works when there is only ONE adcsensor handled by the
                 // adcsensor application.
-                if (sdbusplus::message::object_path(assembly).filename() ==
+                if (sdbusplus::object_path(assembly).filename() ==
                     "tod_battery")
                 {
                     doBatteryCM(asyncResp, assembly, *readyToRemove);

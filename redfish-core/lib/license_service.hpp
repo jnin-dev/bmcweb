@@ -43,7 +43,7 @@ static std::unique_ptr<sdbusplus::match>& getLicenseActivationStatusMatch()
 inline void getLicenseEntryCollection(
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp)
 {
-    sdbusplus::message::object_path path("/xyz/openbmc_project/license");
+    sdbusplus::object_path path("/xyz/openbmc_project/license");
     dbus::utility::getManagedObjects(
         "xyz.openbmc_project.PLDM", path,
         // ast-grep-ignore: long-lambda
@@ -383,7 +383,7 @@ inline void getLicenseEntryById(
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
     const std::string& licenseEntryID)
 {
-    sdbusplus::message::object_path path("/xyz/openbmc_project/license");
+    sdbusplus::object_path path("/xyz/openbmc_project/license");
     dbus::utility::getManagedObjects(
         "xyz.openbmc_project.PLDM", path,
         // ast-grep-ignore: long-lambda

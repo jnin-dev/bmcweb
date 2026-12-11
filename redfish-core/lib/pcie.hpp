@@ -195,7 +195,7 @@ inline void afterAddLinkToPCIeSlot(
         messages::internalError(asyncResp->res);
         return;
     }
-    sdbusplus::message::object_path path(chassisPaths[0]);
+    sdbusplus::object_path path(chassisPaths[0]);
     std::string chassisName = path.filename();
 
     asyncResp->res.jsonValue["Links"]["Oem"]["IBM"]["@odata.type"] =
@@ -210,7 +210,7 @@ inline void addLinkToPCIeSlot(
 {
     dbus::utility::getAssociatedSubTreePaths(
         pcieDeviceSlot + "/contained_by",
-        sdbusplus::message::object_path("/xyz/openbmc_project/inventory"), 0,
+        sdbusplus::object_path("/xyz/openbmc_project/inventory"), 0,
         chassisInterfaces,
         std::bind_front(afterAddLinkToPCIeSlot, asyncResp, pcieDeviceSlot));
 }
